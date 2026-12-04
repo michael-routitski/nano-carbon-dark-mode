@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Nano Carbon Dark Mode</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main class="popup">
+    <header class="header">
+      <span class="title">Nano Carbon Dark Mode</span>
+      <span id="hostLabel" class="host">...</span>
+    </header>
+
+    <section class="control">
+      <div class="control-head">
+        <label for="bgSlider">BG transparency</label>
+        <span id="bgVal" class="val">0.08</span>
+      </div>
+      <input id="bgSlider" type="range" min="0" max="1" step="0.01" />
+    </section>
+
+    <section class="control">
+      <div class="control-head">
+        <label for="imageSlider">Image transparency</label>
+        <span id="imageVal" class="val">0.75</span>
+      </div>
+      <input id="imageSlider" type="range" min="0" max="1" step="0.01" />
+    </section>
+
+    <section class="control">
+      <div class="control-head">
+        <label for="borderSlider">Border transparency</label>
+        <span id="borderVal" class="val">0.10</span>
+      </div>
+      <input id="borderSlider" type="range" min="0" max="1" step="0.01" />
+    </section>
+
+    <section class="control">
+      <div class="control-head">
+        <label for="fontOpacitySlider">Font opaqueness</label>
+        <span id="fontOpacityVal" class="val">0.92</span>
+      </div>
+      <input id="fontOpacitySlider" type="range" min="0" max="1" step="0.01" />
+    </section>
+
+    <section class="color-group">
+      <div class="control-head">
+        <span>Font color</span>
+        <span id="colorNameVal" class="val">White</span>
+      </div>
+
+      <div class="color-tabs" role="tablist" aria-label="Color mode">
+        <button type="button" class="color-tab active" id="modernTab" data-mode="modern" role="tab" aria-selected="true" aria-controls="modernPanel">Modern</button>
+        <button type="button" class="color-tab" id="vintageTab" data-mode="vintage" role="tab" aria-selected="false" aria-controls="vintagePanel">Vintage CRT</button>
+      </div>
+
+      <div class="color-panel" id="modernPanel" role="tabpanel" aria-labelledby="modernTab">
+        <div class="palette-row" role="radiogroup" aria-label="Modern font color presets">
+          <button type="button" class="swatch" data-color="r" title="Reduce Red channel" aria-label="Reduce Red"></button>
+          <button type="button" class="swatch" data-color="g" title="Reduce Green channel" aria-label="Reduce Green"></button>
+          <button type="button" class="swatch" data-color="b" title="Reduce Blue channel" aria-label="Reduce Blue"></button>
+          <button type="button" class="swatch" data-color="c" title="Reduce Cyan channels (G+B)" aria-label="Reduce Cyan"></button>
+          <button type="button" class="swatch" data-color="m" title="Reduce Magenta channels (R+B)" aria-label="Reduce Magenta"></button>
+          <button type="button" class="swatch" data-color="y" title="Reduce Yellow channels (R+G)" aria-label="Reduce Yellow"></button>
+        </div>
+
+        <div class="reduction-box">
+          <div class="control-head">
+            <label for="reductionSlider">Color reduction</label>
+            <span id="reductionVal" class="val">0.10</span>
+          </div>
+          <input id="reductionSlider" type="range" min="0" max="1" step="0.01" />
+        </div>
+      </div>
+
+      <div class="color-panel" id="vintagePanel" role="tabpanel" aria-labelledby="vintageTab" hidden>
+        <div class="vintage-colors" role="radiogroup" aria-label="Vintage CRT phosphor">
+          <button type="button" class="vintage-swatch green" data-vintage-theme="green" aria-label="P1 Green">P1 Green</button>
+          <button type="button" class="vintage-swatch amber" data-vintage-theme="amber" aria-label="P3 Amber">P3 Amber</button>
+          <button type="button" class="vintage-swatch blue" data-vintage-theme="blue" aria-label="IBM Blue">IBM Blue</button>
+        </div>
+
+        <div class="effect-list">
+          <label class="effect-row" for="rollingScanLines">
+            <input id="rollingScanLines" type="checkbox" />
+            <span>
+              <strong>Rolling Scan Lines</strong>
+              <small>SUBTLE REFRESH FLICKER &amp; ROLLING SYNC BAR</small>
+            </span>
+          </label>
+          <label class="effect-row" for="phosphorPersistence">
+            <input id="phosphorPersistence" type="checkbox" />
+            <span>
+              <strong>Phosphor Persistence</strong>
+              <small>PHOSPHOR PERSISTENCE (AFTERIMAGE / BLOOM)</small>
+            </span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <button id="whitelistBtn" type="button" class="whitelist-btn" aria-pressed="false">
+        Whitelist site: OFF
+      </button>
+    </footer>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>

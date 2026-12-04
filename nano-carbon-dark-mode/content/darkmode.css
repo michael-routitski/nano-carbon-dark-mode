@@ -1,0 +1,407 @@
+:root {
+  --dm-bg-alpha: 0.08;
+  --dm-border-alpha: 0.1;
+  --dm-text-rgb: 214, 214, 214;
+  --dm-text-alpha: 0.92;
+  --dm-img-opacity: 0.75;
+  --dm-img-hover-opacity: 1;
+}
+
+html:not(.dm-disabled) body {
+  background-color: #000000 !important;
+  background-image: none !important;
+  color: rgba(var(--dm-text-rgb), var(--dm-text-alpha)) !important;
+}
+
+html[data-crt-theme="green"] {
+  --crt-bg: #020a02;
+  --crt-glow: rgba(51, 255, 51, 0.45);
+  --crt-tint: rgba(51, 255, 51, 0.04);
+  --crt-vignette-tint: rgba(0, 18, 0, 0.45);
+  --crt-text-rgb: 51, 255, 51;
+  --crt-filter: grayscale(100%) sepia(100%) hue-rotate(75deg) saturate(380%) contrast(115%) brightness(92%);
+}
+
+html[data-crt-theme="amber"] {
+  --crt-bg: #0c0700;
+  --crt-glow: rgba(255, 176, 0, 0.45);
+  --crt-tint: rgba(255, 176, 0, 0.04);
+  --crt-vignette-tint: rgba(24, 12, 0, 0.48);
+  --crt-text-rgb: 255, 176, 0;
+  --crt-filter: grayscale(100%) sepia(100%) hue-rotate(5deg) saturate(420%) contrast(118%) brightness(94%);
+}
+
+html[data-crt-theme="blue"] {
+  --crt-bg: #010812;
+  --crt-glow: rgba(0, 170, 255, 0.5);
+  --crt-tint: rgba(0, 170, 255, 0.05);
+  --crt-vignette-tint: rgba(0, 12, 28, 0.48);
+  --crt-text-rgb: 0, 170, 255;
+  --crt-filter: grayscale(100%) sepia(100%) hue-rotate(165deg) saturate(360%) contrast(118%) brightness(95%);
+}
+
+html[data-crt-theme] {
+  background-color: var(--crt-bg) !important;
+  --dm-text-rgb: var(--crt-text-rgb);
+  --dm-border-alpha: 1;
+}
+
+html[data-crt-theme] body,
+html[data-crt-theme] body * {
+  font-family: "Courier New", Courier, "Lucida Console", monospace !important;
+}
+
+html[data-crt-theme] img,
+html[data-crt-theme] video,
+html[data-crt-theme] canvas {
+  filter: contrast(130%) brightness(92%);
+}
+
+/* Viewport-only phosphor grading; never put filter on html/body */
+html[data-crt-theme]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 2147483646;
+  pointer-events: none;
+  backdrop-filter: var(--crt-filter);
+  -webkit-backdrop-filter: var(--crt-filter);
+}
+
+html[data-crt-theme]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 2147483647;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.38) 50%),
+    radial-gradient(circle at center, var(--crt-tint) 0%, var(--crt-vignette-tint) 100%);
+  background-size: 100% 3px, 100% 100%;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Apply dark solid backgrounds everywhere except content over images/media */
+/* html:not(.dm-disabled) body :not(a):not(a *):not(picture):not(picture *):not(img):not(img *):not(video):not(video *):not(canvas):not(canvas *):not(svg):not(svg *):not(button):not([role="button"]):not(input[type="button"]):not(input[type="submit"]):not(input[type="reset"]) {
+  background-color: rgba(0, 0, 0, var(--dm-bg-alpha)) !important;
+  border-color: rgba(255, 255, 255, var(--dm-border-alpha)) !important;
+} */
+
+/* Base dark canvas */
+html:not(.dm-disabled),
+html:not(.dm-disabled) body {
+  background-color: #080808 !important;
+  color: rgba(var(--dm-text-rgb), var(--dm-text-alpha)) !important;
+}
+
+/* Force readable light text across all elements */
+html:not(.dm-disabled) *:where(*, :hover, :focus) {
+  color: rgba(var(--dm-text-rgb), var(--dm-text-alpha)) !important;
+}
+
+/* Make regular containers transparent */
+html:not(.dm-disabled) *:where(:not(html, body, [data-dm-surface], nav, nav *, dialog, select, option, [role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"], [aria-modal="true"], [popover])) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-color: rgba(255, 255, 255, var(--dm-border-alpha, 0.15)) !important;
+}
+
+/* Give floating overlays and nav menus a solid dark background */
+html:not(.dm-disabled) :where([data-dm-surface], nav, nav div, nav ul, dialog, select, option, [role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"], [aria-modal="true"], [popover]) {
+  background: #080808 !important;
+  background-color: #080808 !important;
+  border-color: rgba(255, 255, 255, var(--dm-border-alpha, 0.15)) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Neutralize all hover backgrounds by inheriting from parent (except images) */
+html:not(.dm-disabled) *:where(:not(img, picture, video)):hover,
+html:not(.dm-disabled) *:where(:not(img, picture, video)):hover::before,
+html:not(.dm-disabled) *:where(:not(img, picture, video)):hover::after {
+  background: inherit !important;
+  background-color: inherit !important;
+}
+
+/* Subtle opacity hover feedback on links and buttons */
+html:not(.dm-disabled) :where(a, button, [role="button"]) {
+  color: rgba(var(--dm-text-rgb), var(--dm-text-alpha)) !important;
+  transition: opacity 0.
+  15s ease !important;
+}
+/* Boost text & icon brightness on hover (including nested spans/icons inside links & buttons) */
+html:not(.dm-disabled) :where(a, button, [role="button"]):is(:hover, :focus),
+html:not(.dm-disabled) :where(a, button, [role="button"]):is(:hover, :focus) * {
+  color: rgba(var(--dm-text-rgb), calc(var(--dm-text-alpha) * 1.2)) !important;
+}
+
+
+
+
+/* Give overlays and input boxes (up to 3 parents up) a solid dark background */
+html:not(.dm-disabled) :where(
+  [data-dm-surface], nav, nav div, nav ul, dialog, select, option,
+  [role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"], [aria-modal="true"], [popover],
+  input[type="text"], textarea, [contenteditable="true"], [role="textbox"],
+  :has(> :is(input[type="text"], textarea, [contenteditable="true"], [role="textbox"])),
+  :has(> * > :is(input[type="text"], textarea, [contenteditable="true"], [role="textbox"])),
+  :has(> * > * > :is(input[type="text"], textarea, [contenteditable="true"], [role="textbox"]))
+) {
+  background: #080808 !important;
+  background-color: #080808 !important;
+  border-color: rgba(255, 255, 255, var(--dm-border-alpha, 0.15)) !important;
+}
+
+
+
+/* Base CRT caret color (works in every browser)
+html[data-crt-theme] :where(input, textarea, [contenteditable="true"], [role="textbox"]) {
+  caret-color: rgb(var(--crt-text-rgb)) !important;
+}
+
+/* Native fat terminal block caret (Chrome/Edge 140+) */
+@supports (caret-shape: block) {
+  html[data-crt-theme] :where(input, textarea, [contenteditable="true"], [role="textbox"]) {
+    caret-shape: block !important;
+  }
+} */
+
+/* Custom JS-driven carets (like Google's chat box) styled as a glowing terminal block */
+html[data-crt-theme] [animating-caret] {
+  background-color: rgb(var(--crt-text-rgb)) !important;
+  box-shadow: 0 0 8px var(--crt-glow) !important;
+  width: 0.6em !important;
+}
+
+
+
+
+/* Vintage CRT Mode: Monospace terminal font + 15px minimum size (protects icon fonts) */
+html[data-crt-theme] :where(
+  p, span, a, li, td, th, dt, dd, label, input, textarea, select, button,
+  code, pre, blockquote, div, small, sub, sup, h1, h2, h3, h4, h5, h6
+):not(
+  i, [class*="icon"], [class*="fa-"], [class*="icomoon"],
+  [class*="material-icons"], [class*="material-symbols"], [aria-hidden="true"]
+) {
+  font-family: "VT323", "Fira Code", "JetBrains Mono", "Cascadia Code", "Consolas", "Courier New", monospace !important;
+  font-size: max(16px, 1em) !important;
+  line-height: 1.5 !important;
+  letter-spacing: 0.03em !important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+html:not(.dm-disabled) [style*="linear-gradient"],
+html:not(.dm-disabled) [style*="radial-gradient"],
+html:not(.dm-disabled) [style*="conic-gradient"] {
+  background-image: none !important;
+}
+
+/* Plain buttons use a fixed 25% background/border treatment instead of image opacity */
+html:not(.dm-disabled) button[style*="background-color"]:not([style*="url("]),
+html:not(.dm-disabled) [role="button"][style*="background-color"]:not([style*="url("]),
+html:not(.dm-disabled) input[type="button"][style*="background-color"]:not([style*="url("]),
+html:not(.dm-disabled) input[type="submit"][style*="background-color"]:not([style*="url("]),
+html:not(.dm-disabled) input[type="reset"][style*="background-color"]:not([style*="url("]),
+html:not(.dm-disabled) button[style*="background:"]:not([style*="url("]):not([style*="-gradient("]),
+html:not(.dm-disabled) [role="button"][style*="background:"]:not([style*="url("]):not([style*="-gradient("]),
+html:not(.dm-disabled) input[type="button"][style*="background:"]:not([style*="url("]):not([style*="-gradient("]),
+html:not(.dm-disabled) input[type="submit"][style*="background:"]:not([style*="url("]):not([style*="-gradient("]),
+html:not(.dm-disabled) input[type="reset"][style*="background:"]:not([style*="url("]):not([style*="-gradient("]) {
+  background-color: rgba(0, 0, 0, 0.25) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+html:not(.dm-disabled) * { color: rgba(var(--dm-text-rgb), var(--dm-text-alpha)) !important; }
+
+/* Dim actual image surfaces; brighten on hover or keyboard focus */
+html:not(.dm-disabled) img,
+html:not(.dm-disabled) [style*="background-image"][style*="url("],
+html:not(.dm-disabled) [style*="background"][style*="url("] {
+  opacity: var(--dm-img-opacity) !important;
+  transition: opacity 0.15s ease !important;
+}
+
+html:not(.dm-disabled) img:hover,
+html:not(.dm-disabled) img:focus,
+html:not(.dm-disabled) [style*="background-image"][style*="url("]:hover,
+html:not(.dm-disabled) [style*="background-image"][style*="url("]:focus,
+html:not(.dm-disabled) [style*="background"][style*="url("]:hover,
+html:not(.dm-disabled) [style*="background"][style*="url("]:focus,
+html:not(.dm-disabled) a:focus img,
+html:not(.dm-disabled) button:focus img {
+  opacity: var(--dm-img-hover-opacity) !important;
+}
+
+
+/* Standard universally supported caret rule */
+html:not(.dm-disabled) input,
+html:not(.dm-disabled) textarea,
+html:not(.dm-disabled) [contenteditable="true"],
+html:not(.dm-disabled) [role="textbox"] {
+  caret-color: rgb(var(--crt-text-rgb, 228, 228, 231)) !important;
+}
+
+/* Optional progressive enhancement for Chrome/Edge 144+ only */
+@supports (caret-shape: underscore) {
+  html:not(.dm-disabled) input,
+  html:not(.dm-disabled) textarea,
+  html:not(.dm-disabled) [contenteditable="true"],
+  html:not(.dm-disabled) [role="textbox"] {
+    caret-shape: underscore;
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Vintage CRT: remove border widths, then preserve and widen input/span borders */
+html[data-crt-theme] * { border-width: 0 !important; }
+
+html[data-crt-theme] input,
+html[data-crt-theme] textarea,
+html[data-crt-theme] select,
+html[data-crt-theme] [contenteditable="true"],
+html[data-crt-theme] [role="textbox"],
+html[data-crt-theme] span {
+  border-width: 2px !important;
+  border-color: rgb(var(--crt-text-rgb)) !important;
+}
+
+/* CSS-only caret: underscore shape, lime color, and normal blinking */
+/* html[data-crt-theme] input,
+html[data-crt-theme] textarea,
+html[data-crt-theme] [contenteditable="true"],
+html[data-crt-theme] [role="textbox"] {
+  caret-color: rgb(var(--crt-text-rgb)) !important;
+  caret-shape: underscore;
+  caret-animation: auto;
+} */
+
+@keyframes crt-micro-flicker {
+  0%, 100% { opacity: 0.96; }
+  25% { opacity: 1; }
+  50% { opacity: 0.94; }
+  75% { opacity: 0.99; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-crt-theme][data-crt-flicker="true"]::before {
+    will-change: transform, opacity;
+    animation: crt-micro-flicker 0.14s steps(2, end) infinite;
+  }
+}
+
+@keyframes crt-scanbar-scroll {
+  0% { background-position: 0 0, 0 0, 0 -100vh; }
+  100% { background-position: 0 0, 0 0, 0 100vh; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-crt-theme][data-crt-flicker="true"]::after {
+    background:
+      linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.38) 50%),
+      radial-gradient(circle at center, var(--crt-tint) 0%, var(--crt-vignette-tint) 100%),
+      linear-gradient(to bottom, transparent 0%, var(--crt-tint) 50%, transparent 100%);
+    background-size: 100% 3px, 100% 100%, 100% 18vh;
+    background-repeat: repeat, no-repeat, no-repeat;
+    animation: crt-scanbar-scroll 7s linear infinite;
+  }
+}
+
+html[data-crt-theme][data-crt-persistence="true"] a,
+html[data-crt-theme][data-crt-persistence="true"] button,
+html[data-crt-theme][data-crt-persistence="true"] input,
+html[data-crt-theme][data-crt-persistence="true"] [tabindex] {
+  transition:
+    color 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.25s ease-out !important;
+}
+
+@keyframes crt-power-on {
+  0% {
+    transform: scale(1, 0.004);
+    filter: brightness(30);
+    opacity: 0;
+  }
+  40% {
+    transform: scale(1, 0.004);
+    filter: brightness(10);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1, 1);
+    filter: brightness(1);
+    opacity: 1;
+  }
+}
+
+html[data-crt-boot="true"] body {
+  animation: crt-power-on 0.35s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+/* Universal shadow reset: strip author and extension shadows while dark mode is active */
+html:not(.dm-disabled),
+html:not(.dm-disabled) *,
+html:not(.dm-disabled) *::before,
+html:not(.dm-disabled) *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}

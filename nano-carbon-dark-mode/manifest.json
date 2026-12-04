@@ -1,0 +1,33 @@
+{
+  "manifest_version": 2,
+  "name": "Nano Carbon Dark Mode",
+  "version": "1.0.0",
+  "description": "Lightweight dark mode with CSS variable overrides, color tinting, hostname whitelist, and accessible image dimming.",
+  "homepage_url": "https://github.com/michael-routitski/nano-carbon-dark-mode",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "nano-carbon-dark-mode@michael-routitski.github.io"
+    }
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "<all_urls>"
+  ],
+  "icons": {
+    "48": "icons/icon-48.png"
+  },
+  "browser_action": {
+    "default_title": "Nano Carbon Dark Mode",
+    "default_popup": "popup/popup.html",
+    "default_icon": "icons/icon-48.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "css": ["content/darkmode.css"],
+      "js": ["content/darkmode.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
