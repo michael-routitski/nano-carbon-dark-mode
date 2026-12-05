@@ -82,13 +82,22 @@
         </div>
 
         <div class="effect-list">
-          <label class="effect-row" for="rollingScanLines">
-            <input id="rollingScanLines" type="checkbox" />
-            <span>
-              <strong>Rolling Scan Lines</strong>
-              <small>SUBTLE REFRESH FLICKER &amp; ROLLING SYNC BAR</small>
-            </span>
-          </label>
+          <section class="control">
+            <div class="control-head">
+              <label for="scanlineStrengthSlider">Scanline strength</label>
+              <span id="scanlineStrengthVal" class="val">0.50</span>
+            </div>
+            <input id="scanlineStrengthSlider" type="range" min="0" max="1" step="0.05" />
+          </section>
+
+          <section class="control">
+            <div class="control-head">
+              <label for="phosphorGlowSlider">Phosphor glow</label>
+              <span id="phosphorGlowVal" class="val">0.50</span>
+            </div>
+            <input id="phosphorGlowSlider" type="range" min="0" max="1" step="0.05" />
+          </section>
+
           <label class="effect-row" for="phosphorPersistence">
             <input id="phosphorPersistence" type="checkbox" />
             <span>

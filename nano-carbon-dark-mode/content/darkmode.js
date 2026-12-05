@@ -10,7 +10,8 @@
     selectedColor: "r",
     colorMode: "modern",
     vintageTheme: "green",
-    rollingScanLines: false,
+    scanlineStrength: 0.5,
+    phosphorGlow: 0.5,
     phosphorPersistence: false,
     whitelist: []
   };
@@ -69,6 +70,24 @@
   }
 
   const CRT_CACHE_KEY = "__ext_crt_cache__";
+  const CRT_SCANBAR_CLASS = "crt-rolling-scanbar";
+
+  function ensureCrtScanbar(root) {
+    let scanbar = root.querySelector(`:scope > .${CRT_SCANBAR_CLASS}`);
+    if (!scanbar) {
+      scanbar = document.createElement("div");
+      scanbar.className = CRT_SCANBAR_CLASS;
+      scanbar.setAttribute("aria-hidden", "true");
+      root.appendChild(scanbar);
+    }
+    return scanbar;
+  }
+
+  function removeCrtScanbar(root) {
+    root.querySelectorAll(`:scope > .${CRT_SCANBAR_CLASS}`).forEach((scanbar) => {
+      scanbar.remove();
+    });
+  }
 
   function applyCrtState(settings) {
     const root = document.documentElement;
@@ -81,16 +100,35 @@
     if (theme === "off") {
       root.removeAttribute("data-crt-theme");
       root.removeAttribute("data-crt-flicker");
+      root.removeAttribute("data-crt-glow");
       root.removeAttribute("data-crt-persistence");
+      root.style.removeProperty("--crt-scanline-strength");
+      root.style.removeProperty("--crt-glow-strength");
+      removeCrtScanbar(root);
       return;
     }
 
+    const scanStrength = clamp(settings.scanlineStrength, 0, 1, 0);
+    const glowStrength = clamp(settings.phosphorGlow, 0, 1, 0);
+
     root.setAttribute("data-crt-theme", theme);
-    if (settings.flicker) {
+    root.style.setProperty("--crt-scanline-strength", String(scanStrength));
+    root.style.setProperty("--crt-glow-strength", String(glowStrength));
+
+    if (scanStrength > 0) {
       root.setAttribute("data-crt-flicker", "true");
+      ensureCrtScanbar(root);
     } else {
       root.removeAttribute("data-crt-flicker");
+      removeCrtScanbar(root);
     }
+
+    if (glowStrength > 0) {
+      root.setAttribute("data-crt-glow", "true");
+    } else {
+      root.removeAttribute("data-crt-glow");
+    }
+
     if (settings.persistence) {
       root.setAttribute("data-crt-persistence", "true");
     } else {
@@ -117,7 +155,8 @@
       : "off";
     const settings = {
       theme,
-      flicker: theme !== "off" && Boolean(cfg.rollingScanLines),
+      scanlineStrength: theme !== "off" ? clamp(cfg.scanlineStrength, 0, 1, 0) : 0,
+      phosphorGlow: theme !== "off" ? clamp(cfg.phosphorGlow, 0, 1, 0) : 0,
       persistence: theme !== "off" && Boolean(cfg.phosphorPersistence)
     };
     try {
@@ -138,8 +177,12 @@
       root.classList.add("dm-disabled");
       root.removeAttribute("data-crt-theme");
       root.removeAttribute("data-crt-flicker");
+      root.removeAttribute("data-crt-glow");
       root.removeAttribute("data-crt-persistence");
+      root.style.removeProperty("--crt-scanline-strength");
+      root.style.removeProperty("--crt-glow-strength");
       root.style.backgroundColor = "";
+      removeCrtScanbar(root);
       persistCrtCache(Object.assign({}, cfg, { colorMode: "modern" }));
       return;
     }
@@ -179,21 +222,20 @@
     root.style.setProperty("--dm-text-rgb", `${r}, ${g}, ${b}`);
     root.style.setProperty("--dm-text-alpha", String(textAlpha));
     if (isVintage) {
-      root.setAttribute("data-crt-theme", cfg.vintageTheme || "green");
-      if (cfg.rollingScanLines) {
-        root.setAttribute("data-crt-flicker", "true");
-      } else {
-        root.removeAttribute("data-crt-flicker");
-      }
-      if (cfg.phosphorPersistence) {
-        root.setAttribute("data-crt-persistence", "true");
-      } else {
-        root.removeAttribute("data-crt-persistence");
-      }
+      applyCrtState({
+        theme: cfg.vintageTheme || "green",
+        scanlineStrength: cfg.scanlineStrength,
+        phosphorGlow: cfg.phosphorGlow,
+        persistence: cfg.phosphorPersistence
+      });
     } else {
       root.removeAttribute("data-crt-theme");
       root.removeAttribute("data-crt-flicker");
+      root.removeAttribute("data-crt-glow");
       root.removeAttribute("data-crt-persistence");
+      root.style.removeProperty("--crt-scanline-strength");
+      root.style.removeProperty("--crt-glow-strength");
+      removeCrtScanbar(root);
     }
     persistCrtCache(cfg);
   }

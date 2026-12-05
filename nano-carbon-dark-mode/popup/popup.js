@@ -10,7 +10,8 @@
     selectedColor: "r",
     colorMode: "modern",
     vintageTheme: "green",
-    rollingScanLines: false,
+    scanlineStrength: 0.5,
+    phosphorGlow: 0.5,
     phosphorPersistence: false,
     whitelist: []
   };
@@ -41,7 +42,10 @@
     vintageTab: document.getElementById("vintageTab"),
     modernPanel: document.getElementById("modernPanel"),
     vintagePanel: document.getElementById("vintagePanel"),
-    rollingScanLines: document.getElementById("rollingScanLines"),
+    scanlineStrengthSlider: document.getElementById("scanlineStrengthSlider"),
+    scanlineStrengthVal: document.getElementById("scanlineStrengthVal"),
+    phosphorGlowSlider: document.getElementById("phosphorGlowSlider"),
+    phosphorGlowVal: document.getElementById("phosphorGlowVal"),
     phosphorPersistence: document.getElementById("phosphorPersistence"),
     whitelistBtn: document.getElementById("whitelistBtn"),
     swatches: Array.from(document.querySelectorAll(".palette-row .swatch")),
@@ -50,6 +54,12 @@
 
   let state = Object.assign({}, DEFAULTS);
   let activeHost = "";
+
+  function clampNumber(value, min, max, fallback) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return fallback;
+    return Math.min(max, Math.max(min, num));
+  }
 
   function updateSwatchPreview(swatch, reduction) {
     const code = swatch.dataset.color;
@@ -103,7 +113,20 @@
     els.vintageTab.setAttribute("aria-selected", String(isVintage));
     els.modernPanel.hidden = isVintage;
     els.vintagePanel.hidden = !isVintage;
-    els.rollingScanLines.checked = Boolean(state.rollingScanLines);
+    els.scanlineStrengthSlider.value = clampNumber(state.scanlineStrength, 0, 1, DEFAULTS.scanlineStrength);
+    els.scanlineStrengthVal.textContent = clampNumber(
+      state.scanlineStrength,
+      0,
+      1,
+      DEFAULTS.scanlineStrength
+    ).toFixed(2);
+    els.phosphorGlowSlider.value = clampNumber(state.phosphorGlow, 0, 1, DEFAULTS.phosphorGlow);
+    els.phosphorGlowVal.textContent = clampNumber(
+      state.phosphorGlow,
+      0,
+      1,
+      DEFAULTS.phosphorGlow
+    ).toFixed(2);
     els.phosphorPersistence.checked = Boolean(state.phosphorPersistence);
 
     if (isVintage) {
@@ -152,7 +175,12 @@
       theme: state.colorMode === "vintage" && ["green", "amber", "blue"].includes(state.vintageTheme)
         ? state.vintageTheme
         : "off",
-      flicker: state.colorMode === "vintage" && Boolean(state.rollingScanLines),
+      scanlineStrength: state.colorMode === "vintage"
+        ? clampNumber(state.scanlineStrength, 0, 1, DEFAULTS.scanlineStrength)
+        : 0,
+      phosphorGlow: state.colorMode === "vintage"
+        ? clampNumber(state.phosphorGlow, 0, 1, DEFAULTS.phosphorGlow)
+        : 0,
       persistence: state.colorMode === "vintage" && Boolean(state.phosphorPersistence)
     };
     browser.storage.local.set(Object.assign({}, state, { crtSettings })).catch(() => {});
@@ -187,8 +215,12 @@
       saveState({ colorMode: "vintage" });
     });
 
-    els.rollingScanLines.addEventListener("change", (e) => {
-      saveState({ rollingScanLines: e.target.checked });
+    els.scanlineStrengthSlider.addEventListener("input", (e) => {
+      saveState({ scanlineStrength: parseFloat(e.target.value) });
+    });
+
+    els.phosphorGlowSlider.addEventListener("input", (e) => {
+      saveState({ phosphorGlow: parseFloat(e.target.value) });
     });
 
     els.phosphorPersistence.addEventListener("change", (e) => {
@@ -234,9 +266,22 @@
     if (!["green", "amber", "blue"].includes(state.vintageTheme)) {
       state.vintageTheme = "green";
     }
+    state.scanlineStrength = clampNumber(
+      state.scanlineStrength,
+      0,
+      1,
+      DEFAULTS.scanlineStrength
+    );
+    state.phosphorGlow = clampNumber(
+      state.phosphorGlow,
+      0,
+      1,
+      DEFAULTS.phosphorGlow
+    );
     const crtSettings = {
       theme: state.colorMode === "vintage" ? state.vintageTheme : "off",
-      flicker: state.colorMode === "vintage" && Boolean(state.rollingScanLines),
+      scanlineStrength: state.colorMode === "vintage" ? state.scanlineStrength : 0,
+      phosphorGlow: state.colorMode === "vintage" ? state.phosphorGlow : 0,
       persistence: state.colorMode === "vintage" && Boolean(state.phosphorPersistence)
     };
     browser.storage.local.set(Object.assign({}, state, { crtSettings })).catch(() => {});

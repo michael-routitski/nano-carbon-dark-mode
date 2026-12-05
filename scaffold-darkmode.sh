@@ -149,6 +149,8 @@ cat <<'EOF' > "$EXT_DIR/content/darkmode.css"
   --dm-text-alpha: 0.92;
   --dm-img-opacity: 0.75;
   --dm-img-hover-opacity: 1;
+  --crt-scanline-strength: 0;
+  --crt-glow-strength: 0;
 }
 
 html:not(.dm-disabled) body {
@@ -194,7 +196,6 @@ html[data-crt-theme] {
 html[data-crt-theme] body,
 html[data-crt-theme] body * {
   font-family: "Courier New", Courier, "Lucida Console", monospace !important;
-  text-shadow: 0 0 3px var(--crt-glow);
 }
 
 html[data-crt-theme]::after {
@@ -206,10 +207,16 @@ html[data-crt-theme]::after {
   z-index: 2147483647;
   pointer-events: none;
   background:
-    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.38) 50%),
-    radial-gradient(circle at center, var(--crt-tint) 0%, var(--crt-vignette-tint) 100%);
+    linear-gradient(
+      rgba(18, 16, 16, 0) 50%,
+      rgba(0, 0, 0, 0.38) 50%
+    ),
+    radial-gradient(
+      circle at center,
+      var(--crt-tint) 0%,
+      var(--crt-vignette-tint) 100%
+    );
   background-size: 100% 3px, 100% 100%;
-  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.85);
 }
 
 /* Apply the solid background alpha only to elements without an image background */
@@ -222,6 +229,14 @@ html:not(.dm-disabled) .dm-gradient-bg {
   background-image: none !important;
 }
 
+/* Neutralize hover backgrounds without overriding html::after scanlines */
+html:not(.dm-disabled) *:where(:not(html, body, img, picture, video)):hover,
+html:not(.dm-disabled) *:where(:not(html, body, img, picture, video)):hover::before,
+html:not(.dm-disabled) *:where(:not(html, body, img, picture, video)):hover::after {
+  background: inherit !important;
+  background-color: inherit !important;
+}
+
 /* Plain buttons use a fixed 25% background/border treatment instead of image opacity */
 html:not(.dm-disabled) button:not(.dm-bg-image),
 html:not(.dm-disabled) [role="button"]:not(.dm-bg-image),
@@ -232,7 +247,10 @@ html:not(.dm-disabled) input[type="reset"]:not(.dm-bg-image) {
   border-color: rgba(255, 255, 255, 0.25) !important;
 }
 
-html:not(.dm-disabled) * { color: rgba(var(--dm-text-rgb), var(--dm-text-alpha)) !important; }
+/* Modern mode needs this universal text-color rule; CRT mode supplies its own theme colors. */
+html:not(.dm-disabled):not([data-crt-theme]) * {
+  color: rgba(var(--dm-text-rgb), var(--dm-text-alpha)) !important;
+}
 
 /* Dim actual image surfaces; brighten on hover or keyboard focus */
 html:not(.dm-disabled) img,
@@ -274,41 +292,44 @@ html[data-crt-theme] [role="textbox"] {
   caret-animation: auto;
 }
 
-@keyframes crt-scanbar-roll {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(800%); }
+@keyframes crt-scanbar-scroll {
+  0% { transform: translateY(-25vh); }
+  100% { transform: translateY(125vh); }
 }
 
 @keyframes crt-micro-flicker {
-  0%, 100% { opacity: 0.96; }
+  0%, 100% { opacity: calc(1 - (0.04 * var(--crt-scanline-strength))); }
   25% { opacity: 1; }
-  50% { opacity: 0.94; }
-  75% { opacity: 0.99; }
+  50% { opacity: calc(1 - (0.06 * var(--crt-scanline-strength))); }
+  75% { opacity: calc(1 - (0.01 * var(--crt-scanline-strength))); }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html[data-crt-theme][data-crt-flicker="true"]::before {
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 14vh;
-    z-index: 2147483646;
-    pointer-events: none;
-    background: linear-gradient(to bottom, transparent 0%, var(--crt-tint) 50%, transparent 100%);
-    will-change: transform, opacity;
-    animation:
-      crt-scanbar-roll 7s linear infinite,
-      crt-micro-flicker 0.14s steps(2, end) infinite;
-  }
+html[data-crt-theme][data-crt-flicker="true"]::before {
+  will-change: transform, opacity;
+  animation: crt-micro-flicker 0.14s steps(2, end) infinite;
 }
 
-html[data-crt-theme][data-crt-persistence="true"] body,
-html[data-crt-theme][data-crt-persistence="true"] body * {
-  text-shadow:
-    0 0 2px var(--crt-glow),
-    0 0 8px var(--crt-glow) !important;
+.crt-rolling-scanbar {
+  display: none !important;
+}
+
+html[data-crt-theme][data-crt-flicker="true"] > .crt-rolling-scanbar {
+  display: block !important;
+  position: fixed !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 100vw !important;
+  height: calc(8vh + (16vh * var(--crt-scanline-strength))) !important;
+  z-index: 2147483647 !important;
+  pointer-events: none !important;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(var(--crt-text-rgb), calc(0.28 * var(--crt-scanline-strength))) 50%,
+    transparent 100%
+  ) !important;
+  will-change: transform !important;
+  animation: crt-scanbar-scroll 6s linear infinite !important;
 }
 
 html[data-crt-theme][data-crt-persistence="true"] a,
@@ -322,10 +343,41 @@ html[data-crt-theme][data-crt-persistence="true"] [tabindex] {
     opacity 0.25s ease-out !important;
 }
 
-html[data-crt-theme][data-crt-persistence="true"] a:hover,
-html[data-crt-theme][data-crt-persistence="true"] button:hover,
-html[data-crt-theme][data-crt-persistence="true"] input:focus {
-  box-shadow: 0 0 10px var(--crt-glow) !important;
+/* Universal shadow reset */
+html:not(.dm-disabled),
+html:not(.dm-disabled) *,
+html:not(.dm-disabled) *::before,
+html:not(.dm-disabled) *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+html[data-crt-theme][data-crt-glow="true"] :is(
+  p, span, a, li, td, th, dt, dd, label, input, textarea, select, button,
+  code, pre, blockquote, h1, h2, h3, h4, h5, h6
+) {
+  text-shadow:
+    0 0 calc(2px * var(--crt-glow-strength)) rgba(var(--crt-text-rgb), calc(0.95 * var(--crt-glow-strength))),
+    0 0 calc(10px * var(--crt-glow-strength)) rgba(var(--crt-text-rgb), calc(0.65 * var(--crt-glow-strength))),
+    0 0 calc(22px * var(--crt-glow-strength)) rgba(var(--crt-text-rgb), calc(0.4 * var(--crt-glow-strength))) !important;
+}
+
+html[data-crt-theme][data-crt-glow="true"] :is(input, textarea, select, [contenteditable="true"], [role="textbox"]) {
+  box-shadow:
+    0 0 calc(3px * var(--crt-glow-strength)) rgba(var(--crt-text-rgb), calc(0.95 * var(--crt-glow-strength))),
+    0 0 calc(12px * var(--crt-glow-strength)) rgba(var(--crt-text-rgb), calc(0.65 * var(--crt-glow-strength))),
+    0 0 calc(28px * var(--crt-glow-strength)) rgba(var(--crt-text-rgb), calc(0.4 * var(--crt-glow-strength))),
+    inset 0 0 calc(4px * var(--crt-glow-strength)) rgba(var(--crt-text-rgb), calc(0.75 * var(--crt-glow-strength))),
+    inset 0 0 calc(16px * var(--crt-glow-strength)) rgba(var(--crt-text-rgb), calc(0.35 * var(--crt-glow-strength))) !important;
+}
+
+html[data-crt-theme][data-crt-glow="true"] :is([animating-caret]) {
+  box-shadow:
+    0 0 calc(3px * var(--crt-glow-strength)) rgba(var(--crt-text-rgb), calc(0.95 * var(--crt-glow-strength))),
+    0 0 calc(12px * var(--crt-glow-strength)) rgba(var(--crt-text-rgb), calc(0.65 * var(--crt-glow-strength))),
+    0 0 calc(28px * var(--crt-glow-strength)) rgba(var(--crt-text-rgb), calc(0.4 * var(--crt-glow-strength))),
+    inset 0 0 calc(4px * var(--crt-glow-strength)) rgba(var(--crt-text-rgb), calc(0.75 * var(--crt-glow-strength))),
+    inset 0 0 calc(16px * var(--crt-glow-strength)) rgba(var(--crt-text-rgb), calc(0.35 * var(--crt-glow-strength))) !important;
 }
 EOF
 
@@ -342,7 +394,8 @@ cat <<'EOF' > "$EXT_DIR/content/darkmode.js"
     selectedColor: "r",
     colorMode: "modern",
     vintageTheme: "green",
-    rollingScanLines: false,
+    scanlineStrength: 0.5,
+    phosphorGlow: 0.5,
     phosphorPersistence: false,
     whitelist: []
   };
@@ -495,6 +548,71 @@ cat <<'EOF' > "$EXT_DIR/content/darkmode.js"
     });
   }
 
+  const CRT_SCANBAR_CLASS = "crt-rolling-scanbar";
+
+  function ensureCrtScanbar(root) {
+    let scanbar = Array.from(root.children).find((child) =>
+      child.classList.contains(CRT_SCANBAR_CLASS)
+    );
+    if (!scanbar) {
+      scanbar = document.createElement("div");
+      scanbar.className = CRT_SCANBAR_CLASS;
+      scanbar.setAttribute("aria-hidden", "true");
+      root.appendChild(scanbar);
+    }
+    return scanbar;
+  }
+
+  function removeCrtScanbar(root) {
+    Array.from(root.children).forEach((child) => {
+      if (child.classList.contains(CRT_SCANBAR_CLASS)) child.remove();
+    });
+  }
+
+  function applyCrtState(settings) {
+    const root = document.documentElement;
+    if (!root) return;
+
+    const theme = settings && ["green", "amber", "blue"].includes(settings.theme)
+      ? settings.theme
+      : "off";
+
+    if (theme === "off") {
+      root.removeAttribute("data-crt-theme");
+      root.removeAttribute("data-crt-flicker");
+      root.removeAttribute("data-crt-glow");
+      root.removeAttribute("data-crt-persistence");
+      root.style.removeProperty("--crt-scanline-strength");
+      root.style.removeProperty("--crt-glow-strength");
+      removeCrtScanbar(root);
+      return;
+    }
+
+    const scanStrength = clamp(settings.scanlineStrength, 0, 1, 0);
+    const glowStrength = clamp(settings.phosphorGlow, 0, 1, 0);
+
+    root.setAttribute("data-crt-theme", theme);
+    root.style.setProperty("--crt-scanline-strength", String(scanStrength));
+    root.style.setProperty("--crt-glow-strength", String(glowStrength));
+    if (scanStrength > 0) {
+      root.setAttribute("data-crt-flicker", "true");
+      ensureCrtScanbar(root);
+    } else {
+      root.removeAttribute("data-crt-flicker");
+      removeCrtScanbar(root);
+    }
+    if (glowStrength > 0) {
+      root.setAttribute("data-crt-glow", "true");
+    } else {
+      root.removeAttribute("data-crt-glow");
+    }
+    if (settings.persistence) {
+      root.setAttribute("data-crt-persistence", "true");
+    } else {
+      root.removeAttribute("data-crt-persistence");
+    }
+  }
+
   function applySettings(raw) {
     const cfg = Object.assign({}, DEFAULTS, raw || {});
     const host = window.location.hostname || "";
@@ -508,7 +626,11 @@ cat <<'EOF' > "$EXT_DIR/content/darkmode.js"
       root.classList.add("dm-disabled");
       root.removeAttribute("data-crt-theme");
       root.removeAttribute("data-crt-flicker");
+      root.removeAttribute("data-crt-glow");
       root.removeAttribute("data-crt-persistence");
+      root.style.removeProperty("--crt-scanline-strength");
+      root.style.removeProperty("--crt-glow-strength");
+      removeCrtScanbar(root);
       return;
     }
 
@@ -546,21 +668,20 @@ cat <<'EOF' > "$EXT_DIR/content/darkmode.js"
     root.style.setProperty("--dm-text-rgb", `${r}, ${g}, ${b}`);
     root.style.setProperty("--dm-text-alpha", String(textAlpha));
     if (isVintage) {
-      root.setAttribute("data-crt-theme", cfg.vintageTheme || "green");
-      if (cfg.rollingScanLines) {
-        root.setAttribute("data-crt-flicker", "true");
-      } else {
-        root.removeAttribute("data-crt-flicker");
-      }
-      if (cfg.phosphorPersistence) {
-        root.setAttribute("data-crt-persistence", "true");
-      } else {
-        root.removeAttribute("data-crt-persistence");
-      }
+      applyCrtState({
+        theme: cfg.vintageTheme || "green",
+        scanlineStrength: cfg.scanlineStrength,
+        phosphorGlow: cfg.phosphorGlow,
+        persistence: cfg.phosphorPersistence
+      });
     } else {
       root.removeAttribute("data-crt-theme");
       root.removeAttribute("data-crt-flicker");
+      root.removeAttribute("data-crt-glow");
       root.removeAttribute("data-crt-persistence");
+      root.style.removeProperty("--crt-scanline-strength");
+      root.style.removeProperty("--crt-glow-strength");
+      removeCrtScanbar(root);
     }
     cachePageBackgroundsOnce();
     startBackgroundCacheObserver();
@@ -660,13 +781,22 @@ cat <<'EOF' > "$EXT_DIR/popup/popup.html"
         </div>
 
         <div class="effect-list">
-          <label class="effect-row" for="rollingScanLines">
-            <input id="rollingScanLines" type="checkbox" />
-            <span>
-              <strong>Rolling Scan Lines</strong>
-              <small>SUBTLE REFRESH FLICKER &amp; ROLLING SYNC BAR</small>
-            </span>
-          </label>
+          <section class="control">
+            <div class="control-head">
+              <label for="scanlineStrengthSlider">Scanline strength</label>
+              <span id="scanlineStrengthVal" class="val">0.50</span>
+            </div>
+            <input id="scanlineStrengthSlider" type="range" min="0" max="1" step="0.05" />
+          </section>
+
+          <section class="control">
+            <div class="control-head">
+              <label for="phosphorGlowSlider">Phosphor glow</label>
+              <span id="phosphorGlowVal" class="val">0.50</span>
+            </div>
+            <input id="phosphorGlowSlider" type="range" min="0" max="1" step="0.05" />
+          </section>
+
           <label class="effect-row" for="phosphorPersistence">
             <input id="phosphorPersistence" type="checkbox" />
             <span>
@@ -989,7 +1119,8 @@ cat <<'EOF' > "$EXT_DIR/popup/popup.js"
     selectedColor: "r",
     colorMode: "modern",
     vintageTheme: "green",
-    rollingScanLines: false,
+    scanlineStrength: 0.5,
+    phosphorGlow: 0.5,
     phosphorPersistence: false,
     whitelist: []
   };
@@ -1020,7 +1151,10 @@ cat <<'EOF' > "$EXT_DIR/popup/popup.js"
     vintageTab: document.getElementById("vintageTab"),
     modernPanel: document.getElementById("modernPanel"),
     vintagePanel: document.getElementById("vintagePanel"),
-    rollingScanLines: document.getElementById("rollingScanLines"),
+    scanlineStrengthSlider: document.getElementById("scanlineStrengthSlider"),
+    scanlineStrengthVal: document.getElementById("scanlineStrengthVal"),
+    phosphorGlowSlider: document.getElementById("phosphorGlowSlider"),
+    phosphorGlowVal: document.getElementById("phosphorGlowVal"),
     phosphorPersistence: document.getElementById("phosphorPersistence"),
     whitelistBtn: document.getElementById("whitelistBtn"),
     swatches: Array.from(document.querySelectorAll(".palette-row .swatch")),
@@ -1029,6 +1163,12 @@ cat <<'EOF' > "$EXT_DIR/popup/popup.js"
 
   let state = Object.assign({}, DEFAULTS);
   let activeHost = "";
+
+  function clampNumber(value, min, max, fallback) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return fallback;
+    return Math.min(max, Math.max(min, num));
+  }
 
   function updateSwatchPreview(swatch, reduction) {
     const code = swatch.dataset.color;
@@ -1082,7 +1222,20 @@ cat <<'EOF' > "$EXT_DIR/popup/popup.js"
     els.vintageTab.setAttribute("aria-selected", String(isVintage));
     els.modernPanel.hidden = isVintage;
     els.vintagePanel.hidden = !isVintage;
-    els.rollingScanLines.checked = Boolean(state.rollingScanLines);
+    els.scanlineStrengthSlider.value = clampNumber(state.scanlineStrength, 0, 1, DEFAULTS.scanlineStrength);
+    els.scanlineStrengthVal.textContent = clampNumber(
+      state.scanlineStrength,
+      0,
+      1,
+      DEFAULTS.scanlineStrength
+    ).toFixed(2);
+    els.phosphorGlowSlider.value = clampNumber(state.phosphorGlow, 0, 1, DEFAULTS.phosphorGlow);
+    els.phosphorGlowVal.textContent = clampNumber(
+      state.phosphorGlow,
+      0,
+      1,
+      DEFAULTS.phosphorGlow
+    ).toFixed(2);
     els.phosphorPersistence.checked = Boolean(state.phosphorPersistence);
 
     if (isVintage) {
@@ -1159,8 +1312,12 @@ cat <<'EOF' > "$EXT_DIR/popup/popup.js"
       saveState({ colorMode: "vintage" });
     });
 
-    els.rollingScanLines.addEventListener("change", (e) => {
-      saveState({ rollingScanLines: e.target.checked });
+    els.scanlineStrengthSlider.addEventListener("input", (e) => {
+      saveState({ scanlineStrength: parseFloat(e.target.value) });
+    });
+
+    els.phosphorGlowSlider.addEventListener("input", (e) => {
+      saveState({ phosphorGlow: parseFloat(e.target.value) });
     });
 
     els.phosphorPersistence.addEventListener("change", (e) => {
@@ -1206,6 +1363,18 @@ cat <<'EOF' > "$EXT_DIR/popup/popup.js"
     if (!["green", "amber", "blue"].includes(state.vintageTheme)) {
       state.vintageTheme = "green";
     }
+    state.scanlineStrength = clampNumber(
+      state.scanlineStrength,
+      0,
+      1,
+      DEFAULTS.scanlineStrength
+    );
+    state.phosphorGlow = clampNumber(
+      state.phosphorGlow,
+      0,
+      1,
+      DEFAULTS.phosphorGlow
+    );
     browser.storage.local.set(state).catch(() => {});
 
     try {
