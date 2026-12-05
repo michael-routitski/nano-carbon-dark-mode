@@ -230,9 +230,9 @@ html:not(.dm-disabled) .dm-gradient-bg {
 }
 
 /* Neutralize hover backgrounds without overriding html::after scanlines */
-html:not(.dm-disabled) *:where(:not(html, body, img, picture, video)):hover,
-html:not(.dm-disabled) *:where(:not(html, body, img, picture, video)):hover::before,
-html:not(.dm-disabled) *:where(:not(html, body, img, picture, video)):hover::after {
+html:not(.dm-disabled) *:where(:not(html, body, img, picture, video, [style*="background-image"][style*="url("], [style*="background"][style*="url("], [data-src])):hover,
+html:not(.dm-disabled) *:where(:not(html, body, img, picture, video, [style*="background-image"][style*="url("], [style*="background"][style*="url("], [data-src])):hover::before,
+html:not(.dm-disabled) *:where(:not(html, body, img, picture, video, [style*="background-image"][style*="url("], [style*="background"][style*="url("], [data-src])):hover::after {
   background: inherit !important;
   background-color: inherit !important;
 }
@@ -254,7 +254,10 @@ html:not(.dm-disabled):not([data-crt-theme]) * {
 
 /* Dim actual image surfaces; brighten on hover or keyboard focus */
 html:not(.dm-disabled) img,
-html:not(.dm-disabled) .dm-bg-image {
+html:not(.dm-disabled) .dm-bg-image,
+html:not(.dm-disabled) [style*="background-image"][style*="url("],
+html:not(.dm-disabled) [style*="background"][style*="url("],
+html:not(.dm-disabled) [data-src] {
   opacity: var(--dm-img-opacity) !important;
   transition: opacity 0.15s ease !important;
 }
@@ -264,6 +267,12 @@ html:not(.dm-disabled) img:focus,
 html:not(.dm-disabled) .dm-bg-image:hover,
 html:not(.dm-disabled) .dm-bg-image:focus,
 html:not(.dm-disabled) .dm-bg-image:focus-within,
+html:not(.dm-disabled) [style*="background-image"][style*="url("]:hover,
+html:not(.dm-disabled) [style*="background-image"][style*="url("]:focus,
+html:not(.dm-disabled) [style*="background"][style*="url("]:hover,
+html:not(.dm-disabled) [style*="background"][style*="url("]:focus,
+html:not(.dm-disabled) [data-src]:hover,
+html:not(.dm-disabled) [data-src]:focus,
 html:not(.dm-disabled) a:focus img,
 html:not(.dm-disabled) button:focus img {
   opacity: var(--dm-img-hover-opacity) !important;
