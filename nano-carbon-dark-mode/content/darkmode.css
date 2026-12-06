@@ -497,3 +497,13 @@ html > .dm-startup-mask.dm-reveal {
     transition: none !important;
   }
 }
+
+/* Amazon deal cards use multiply against a light backdrop. Restore normal blending
+   when a refined surface supplies a dark backdrop. */
+html:not(.dm-disabled) .dm-refined-surface :is(
+  img._bnBhY_asin-image_2BYur,
+  ._bnBhY_image-container_2OiZA img,
+  ._bnBhY_asin-metadata_3BlP4
+) {
+  mix-blend-mode: normal !important;
+}
