@@ -391,7 +391,7 @@ html[data-crt-theme][data-crt-persistence="true"] [tabindex] {
 }
 
 /* Asymmetric phosphor persistence: instant flare-up on hover/focus, slow afterglow decay on exit */
-html[data-crt-theme][data-crt-persistence="true"] :is(a, button, input, textarea, select, [role="button"], [tabindex], img) {
+html[data-crt-theme][data-crt-persistence="true"] :is(a, button, input, textarea, select, [role="button"], [tabindex]:not([tabindex="-1"]), img) {
   transition:
     color 0.75s cubic-bezier(0.16, 1, 0.3, 1),
     text-shadow 0.85s cubic-bezier(0.16, 1, 0.3, 1),
@@ -401,8 +401,8 @@ html[data-crt-theme][data-crt-persistence="true"] :is(a, button, input, textarea
 }
 
 /* Instant electron-beam flare when hovered or focused */
-html[data-crt-theme][data-crt-persistence="true"] :is(a, button, input, textarea, select, [role="button"], [tabindex]):is(:hover, :focus),
-html[data-crt-theme][data-crt-persistence="true"] :is(a, button, [role="button"]):is(:hover, :focus) * {
+html[data-crt-theme][data-crt-persistence="true"] :is(a, button, input, textarea, select, [role="button"], [tabindex]:not([tabindex="-1"])):is(:hover, :focus-visible),
+html[data-crt-theme][data-crt-persistence="true"] :is(a, button, [role="button"]):is(:hover, :focus-visible) * {
   transition-duration: 0.02s !important;
   color: rgb(255, 255, 255) !important; /* Hot white-phosphor peak before decaying back to green/amber/blue */
   text-shadow:
