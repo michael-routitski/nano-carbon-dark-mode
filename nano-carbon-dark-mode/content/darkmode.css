@@ -125,7 +125,6 @@ html:not(.dm-disabled) * {
 
 /* Make regular containers transparent */
 html:not(.dm-disabled) *:where(:not(html, body, div, .dm-startup-mask, [data-dm-surface], nav, nav *, dialog, select, option, [role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"], [aria-modal="true"], [popover], [style*="background-image"][style*="url("], [style*="background"][style*="url("], [data-src])) {
-  background: transparent !important;
   background-color: transparent !important;
   border-color: rgba(255, 255, 255, var(--dm-border-alpha, 0.15)) !important;
 }
@@ -501,7 +500,6 @@ html > .dm-startup-mask.dm-reveal {
 /* Amazon deal cards use multiply against a light backdrop. Restore normal blending
    when a refined surface supplies a dark backdrop. */
 html:not(.dm-disabled) .dm-refined-surface
-  :is([data-csa-c-painter="npack-asin-card-cards"], [data-csa-c-painter="quad-multi-asin-card-cards"])
   :is(img[class*="_asin-image_2BYur"], [class*="_image-container_2OiZA"] img, [class*="_asin-metadata_3BlP4"]) {
   mix-blend-mode: normal !important;
 }
