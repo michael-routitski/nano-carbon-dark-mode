@@ -443,7 +443,7 @@ html[data-crt-theme][data-crt-glow="true"] :is(input, textarea, select, [content
 
 
 /* Classify divs before applying any extension background to them. */
-html:not(.dm-disabled) div.dm-refined-surface {
+html:not(.dm-disabled) .dm-refined-surface {
   background-color: var(--dm-refined-color) !important;
 }
 
@@ -474,4 +474,9 @@ html > .dm-startup-mask.dm-reveal {
 html:not(.dm-disabled) .dm-refined-surface [data-dm-normal-blend],
 html:not(.dm-disabled) .dm-refined-surface[data-dm-normal-blend] {
   mix-blend-mode: normal !important;
+}
+
+/* Native controls can paint a light face even with a transparent CSS background. */
+html:not(.dm-disabled) :is(input, button, select, textarea) {
+  color-scheme: dark;
 }

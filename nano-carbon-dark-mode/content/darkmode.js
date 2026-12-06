@@ -264,7 +264,7 @@
         if (!next.isConnected) continue;
         surfaceWalker = document.createTreeWalker(next, NodeFilter.SHOW_ELEMENT);
         visitedElements.add(next);
-        if (next.localName === "div") candidates.add(next);
+        if (next.matches("div, input, button, select, textarea")) candidates.add(next);
       }
       const node = surfaceWalker.nextNode();
       if (!node) {
@@ -272,7 +272,7 @@
         continue;
       }
       visitedElements.add(node);
-      if (node.localName === "div") candidates.add(node);
+      if (node.matches("div, input, button, select, textarea")) candidates.add(node);
       visited++;
     }
 
@@ -291,6 +291,14 @@
       // Small labels can have opaque stylesheet backgrounds too.
       if (!div.getClientRects().length) continue;
       const style = getComputedStyle(div);
+      if (div.localName !== "div") {
+        const channels = /^rgb\(\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)\s*\)$/.exec(style.backgroundColor);
+        if (style.backgroundImage === "none" && channels &&
+            channels.slice(1).every(channel => Number(channel) >= 224)) {
+          surfaces.push({ div, color: mapSurfaceColor(style.backgroundColor), images: "" });
+        }
+        continue;
+      }
       const layers = splitImageLayers(style.backgroundImage);
       const retained = layers.map((layer) =>
         /^(?:repeating-)?(?:linear|radial|conic)-gradient\(/i.test(layer) ? "none" : layer
