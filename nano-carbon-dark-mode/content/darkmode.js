@@ -285,8 +285,9 @@
     const surfaces = [];
     for (const div of candidates) {
       if (!div.isConnected) continue;
-      // Compact badges can declare a solid background directly on the element.
-      if (!div.style.backgroundColor) {
+      // Compact badges can use inline colors or a stylesheet keyed to their stock status.
+      if (!div.style.backgroundColor &&
+          !div.matches(".status-box[data-status], .search-status-box[data-status]")) {
         const { height, width } = div.getBoundingClientRect();
         // Wide navigation and information strips can be shorter than ordinary panels.
         if (height <= 64 && (height < 24 || width < 320)) continue;
