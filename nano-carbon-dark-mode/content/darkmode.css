@@ -119,7 +119,7 @@ html:not(.dm-disabled) body {
 }
 
 /* Force readable light text across all elements */
-html:not(.dm-disabled) *:where(*, :hover, :focus) {
+html:not(.dm-disabled) * {
   color: rgba(var(--dm-text-rgb), var(--dm-text-alpha)) !important;
 }
 
@@ -144,10 +144,8 @@ html:not(.dm-disabled) :where([data-dm-surface], nav, nav div, nav ul, dialog, s
 
 
 
-/* Neutralize hover backgrounds without overriding html::after scanlines */
-html:not(.dm-disabled) *:where(:not(html, body, img, picture, video, [style*="background-image"][style*="url("], [style*="background"][style*="url("], [data-src])):hover,
-html:not(.dm-disabled) *:where(:not(html, body, img, picture, video, [style*="background-image"][style*="url("], [style*="background"][style*="url("], [data-src])):hover::before,
-html:not(.dm-disabled) *:where(:not(html, body, img, picture, video, [style*="background-image"][style*="url("], [style*="background"][style*="url("], [data-src])):hover::after {
+/* Neutralize hover backgrounds on links and buttons without affecting media surfaces. */
+html:not(.dm-disabled) :where(a, button, [role="button"]):where(:not(img, picture, video, [style*="background-image"][style*="url("], [style*="background"][style*="url("], [data-src])):hover {
   background: inherit !important;
   background-color: inherit !important;
 }
@@ -346,8 +344,9 @@ html[data-crt-theme] [role="textbox"] {
   75% { opacity: calc(1 - (0.01 * var(--crt-scanline-strength))); }
 }
 
-html[data-crt-theme][data-crt-flicker="true"]::before {
-  will-change: transform, opacity;
+/* Keep flicker on the scanline overlay so the backdrop-filter layer stays static. */
+html[data-crt-theme][data-crt-flicker="true"]::after {
+  will-change: opacity;
   animation: crt-micro-flicker 0.14s steps(2, end) infinite;
 }
 
@@ -391,7 +390,7 @@ html[data-crt-theme][data-crt-persistence="true"] [tabindex] {
 }
 
 /* Asymmetric phosphor persistence: instant flare-up on hover/focus, slow afterglow decay on exit */
-html[data-crt-theme][data-crt-persistence="true"] :is(a, button, input, textarea, select, [role="button"], [tabindex], img) {
+html[data-crt-theme][data-crt-persistence="true"] :is(a, button, input, textarea, select, [role="button"], [tabindex]:not([tabindex="-1"]), img) {
   transition:
     color 0.75s cubic-bezier(0.16, 1, 0.3, 1),
     text-shadow 0.85s cubic-bezier(0.16, 1, 0.3, 1),
@@ -401,8 +400,8 @@ html[data-crt-theme][data-crt-persistence="true"] :is(a, button, input, textarea
 }
 
 /* Instant electron-beam flare when hovered or focused */
-html[data-crt-theme][data-crt-persistence="true"] :is(a, button, input, textarea, select, [role="button"], [tabindex]):is(:hover, :focus),
-html[data-crt-theme][data-crt-persistence="true"] :is(a, button, [role="button"]):is(:hover, :focus) * {
+html[data-crt-theme][data-crt-persistence="true"] :is(a, button, input, textarea, select, [role="button"], [tabindex]:not([tabindex="-1"])):is(:hover, :focus-visible),
+html[data-crt-theme][data-crt-persistence="true"] :is(a, button, [role="button"]):is(:hover, :focus-visible) * {
   transition-duration: 0.02s !important;
   color: rgb(255, 255, 255) !important; /* Hot white-phosphor peak before decaying back to green/amber/blue */
   text-shadow:
