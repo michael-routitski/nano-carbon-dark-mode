@@ -346,8 +346,9 @@ html[data-crt-theme] [role="textbox"] {
   75% { opacity: calc(1 - (0.01 * var(--crt-scanline-strength))); }
 }
 
-html[data-crt-theme][data-crt-flicker="true"]::before {
-  will-change: transform, opacity;
+/* Keep flicker on the scanline overlay so the backdrop-filter layer stays static. */
+html[data-crt-theme][data-crt-flicker="true"]::after {
+  will-change: opacity;
   animation: crt-micro-flicker 0.14s steps(2, end) infinite;
 }
 
