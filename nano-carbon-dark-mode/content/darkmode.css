@@ -119,7 +119,7 @@ html:not(.dm-disabled) body {
 }
 
 /* Force readable light text across all elements */
-html:not(.dm-disabled) *:where(*, :hover, :focus) {
+html:not(.dm-disabled) * {
   color: rgba(var(--dm-text-rgb), var(--dm-text-alpha)) !important;
 }
 
@@ -144,10 +144,8 @@ html:not(.dm-disabled) :where([data-dm-surface], nav, nav div, nav ul, dialog, s
 
 
 
-/* Neutralize hover backgrounds without overriding html::after scanlines */
-html:not(.dm-disabled) *:where(:not(html, body, img, picture, video, [style*="background-image"][style*="url("], [style*="background"][style*="url("], [data-src])):hover,
-html:not(.dm-disabled) *:where(:not(html, body, img, picture, video, [style*="background-image"][style*="url("], [style*="background"][style*="url("], [data-src])):hover::before,
-html:not(.dm-disabled) *:where(:not(html, body, img, picture, video, [style*="background-image"][style*="url("], [style*="background"][style*="url("], [data-src])):hover::after {
+/* Neutralize hover backgrounds on links and buttons without affecting media surfaces. */
+html:not(.dm-disabled) :where(a, button, [role="button"]):where(:not(img, picture, video, [style*="background-image"][style*="url("], [style*="background"][style*="url("], [data-src])):hover {
   background: inherit !important;
   background-color: inherit !important;
 }
