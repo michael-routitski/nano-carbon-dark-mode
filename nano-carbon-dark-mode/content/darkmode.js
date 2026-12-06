@@ -253,6 +253,7 @@
     if (root.classList.contains("dm-disabled")) return;
 
     const candidates = new Set();
+    const visitedElements = new Set();
     const deadline = performance.now() + 3;
     let visited = 0;
     while (visited < 64 && performance.now() < deadline) {
@@ -262,6 +263,7 @@
         surfaceRoots.delete(next);
         if (!next.isConnected) continue;
         surfaceWalker = document.createTreeWalker(next, NodeFilter.SHOW_ELEMENT);
+        visitedElements.add(next);
         if (next.localName === "div") candidates.add(next);
       }
       const node = surfaceWalker.nextNode();
@@ -269,6 +271,7 @@
         surfaceWalker = undefined;
         continue;
       }
+      visitedElements.add(node);
       if (node.localName === "div") candidates.add(node);
       visited++;
     }
@@ -285,13 +288,8 @@
     const surfaces = [];
     for (const div of candidates) {
       if (!div.isConnected) continue;
-      // Compact badges can use inline colors or a stylesheet keyed to their stock status.
-      if (!div.style.backgroundColor &&
-          !div.matches(".status-box[data-status], .search-status-box[data-status]")) {
-        const { height, width } = div.getBoundingClientRect();
-        // Wide navigation and information strips can be shorter than ordinary panels.
-        if (height <= 64 && (height < 24 || width < 320)) continue;
-      }
+      // Small labels can have opaque stylesheet backgrounds too.
+      if (!div.getClientRects().length) continue;
       const style = getComputedStyle(div);
       const layers = splitImageLayers(style.backgroundImage);
       const retained = layers.map((layer) =>
@@ -313,6 +311,21 @@
         div.style.setProperty("--dm-refined-image", images);
         div.classList.add("dm-refined-gradient");
       }
+    }
+
+    // Read the site's blend mode after surface classes are in place.
+    const blendCandidates = [];
+    for (const element of visitedElements) {
+      element.removeAttribute("data-dm-normal-blend");
+      if (element.isConnected && element.closest(".dm-refined-surface")) {
+        blendCandidates.push(element);
+      }
+    }
+    const multiplyElements = blendCandidates.filter(element =>
+      getComputedStyle(element).mixBlendMode === "multiply"
+    );
+    for (const element of multiplyElements) {
+      element.setAttribute("data-dm-normal-blend", "");
     }
 
     // Attribute records generated synchronously by our own class and style writes.
