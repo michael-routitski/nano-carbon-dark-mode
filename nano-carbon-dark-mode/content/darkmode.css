@@ -124,7 +124,8 @@ html:not(.dm-disabled) * {
 }
 
 /* Make regular containers transparent */
-html:not(.dm-disabled) *:where(:not(html, body, div, .dm-startup-mask, [data-dm-surface], nav, nav *, dialog, select, option, [role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"], [aria-modal="true"], [popover], [style*="background-image"][style*="url("], [style*="background"][style*="url("], [data-src])) {
+html:not(.dm-disabled) *:where(:not(html, body, div, .dm-startup-mask, [data-dm-surface], nav, nav *, dialog, select, option, [role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"], [aria-modal="true"], [popover], [style*="background-image"][style*="url("], [style*="background"][style*="url("], [data-src])),
+html:not(.dm-disabled) *:where(:not(html, body, div, .dm-startup-mask, [data-dm-surface], nav, nav *, dialog, select, option, [role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"], [aria-modal="true"], [popover], [style*="background-image"][style*="url("], [style*="background"][style*="url("], [data-src])):is(:hover, :focus-within) {
   background-color: transparent !important;
   border-color: rgba(255, 255, 255, var(--dm-border-alpha, 0.15)) !important;
 }
@@ -143,21 +144,15 @@ html:not(.dm-disabled) :where(:not(div)):where([data-dm-surface], nav, nav ul, d
 
 
 
-/* Neutralize hover backgrounds on links and buttons without affecting media surfaces. */
-html:not(.dm-disabled) :where(a, button, [role="button"]):where(:not(div, img, picture, video, [style*="background-image"][style*="url("], [style*="background"][style*="url("], [data-src])):hover {
-  background: inherit !important;
-  background-color: inherit !important;
-}
-
 /* Subtle opacity hover feedback on links and buttons */
 html:not(.dm-disabled) :where(a, button, [role="button"]) {
   color: rgba(var(--dm-text-rgb), var(--dm-text-alpha)) !important;
   transition: opacity 0.15s ease !important;
 }
 /* Boost text & icon brightness on hover (including nested spans/icons inside links & buttons) */
-html:not(.dm-disabled) :where(a, button, [role="button"]):is(:hover, :focus),
-html:not(.dm-disabled) :where(a, button, [role="button"]):is(:hover, :focus) * {
-  color: rgba(var(--dm-text-rgb), calc(var(--dm-text-alpha) * 1.2)) !important;
+html:not(.dm-disabled) :where(a, button, [role="button"], [role="menuitem"]):is(:hover, :focus-visible),
+html:not(.dm-disabled) :where(a, button, [role="button"], [role="menuitem"]):is(:hover, :focus-visible) * {
+  color: #fff !important;
 }
 
 
@@ -502,16 +497,4 @@ html > .dm-startup-mask.dm-reveal {
 html:not(.dm-disabled) .dm-refined-surface
   :is(img[class*="_asin-image_2BYur"], [class*="_image-container_2OiZA"] img, [class*="_asin-metadata_3BlP4"]) {
   mix-blend-mode: normal !important;
-}
-
-/* Keep Scorptec category flyouts and active rows readable in dark mode. */
-html:not(.dm-disabled) .sm-category-list .sm-subcat {
-  background-color: #181818 !important;
-}
-
-html:not(.dm-disabled) .sm-category-list:is(:hover, :focus-within),
-html:not(.dm-disabled) .sm-category-list > :is(.sm-category-link, .sm-icon):is(:hover, :focus-visible),
-html:not(.dm-disabled) .sm-category-list .sm-subcat-list:is(:hover, :focus-within),
-html:not(.dm-disabled) .sm-category-list .sm-subcat-link:is(:hover, :focus-visible) {
-  background-color: #292929 !important;
 }
