@@ -284,7 +284,9 @@
     }
     const surfaces = [];
     for (const div of candidates) {
-      if (!div.isConnected || div.getBoundingClientRect().height <= 64) continue;
+      if (!div.isConnected) continue;
+      // Compact badges can declare a solid background directly on the element.
+      if (!div.style.backgroundColor && div.getBoundingClientRect().height <= 64) continue;
       const style = getComputedStyle(div);
       const layers = splitImageLayers(style.backgroundImage);
       const retained = layers.map((layer) =>
