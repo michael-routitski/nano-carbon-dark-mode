@@ -175,14 +175,18 @@
   function revealPage(immediately = false) {
     clearTimeout(maskTimeout);
     const mask = startupMask;
-    startupMask = null;
     if (!mask) return;
     if (immediately) {
+      startupMask = null;
       mask.remove();
       return;
     }
+    if (mask.classList.contains("dm-reveal")) return;
     mask.classList.add("dm-reveal");
-    setTimeout(() => mask.remove(), 300);
+    setTimeout(() => {
+      startupMask = null;
+      mask.remove();
+    }, 300);
   }
 
   function splitImageLayers(value) {
@@ -429,11 +433,15 @@
     persistCrtCache(cfg);
   }
 
-  startupMask = document.createElement("span");
-  startupMask.className = "dm-startup-mask";
-  startupMask.setAttribute("aria-hidden", "true");
-  document.documentElement.appendChild(startupMask);
-  maskTimeout = setTimeout(revealPage, 600);
+  if (!document.hidden) {
+    startupMask = document.createElement("span");
+    startupMask.className = "dm-startup-mask";
+    startupMask.setAttribute("aria-hidden", "true");
+    document.documentElement.appendChild(startupMask);
+    maskTimeout = setTimeout(revealPage, 600);
+    // Background tabs can throttle both animation frames and cleanup timers.
+    document.addEventListener("visibilitychange", () => revealPage(true), { once: true });
+  }
 
   const hadCrtCache = readCrtCache();
   if (!hadCrtCache) {

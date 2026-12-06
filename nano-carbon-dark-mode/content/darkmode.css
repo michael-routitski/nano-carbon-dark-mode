@@ -500,10 +500,8 @@ html > .dm-startup-mask.dm-reveal {
 
 /* Amazon deal cards use multiply against a light backdrop. Restore normal blending
    when a refined surface supplies a dark backdrop. */
-html:not(.dm-disabled) .dm-refined-surface :is(
-  img._bnBhY_asin-image_2BYur,
-  ._bnBhY_image-container_2OiZA img,
-  ._bnBhY_asin-metadata_3BlP4
-) {
+html:not(.dm-disabled) .dm-refined-surface
+  :is([data-csa-c-painter="npack-asin-card-cards"], [data-csa-c-painter="quad-multi-asin-card-cards"])
+  :is(img[class*="_asin-image_2BYur"], [class*="_image-container_2OiZA"] img, [class*="_asin-metadata_3BlP4"]) {
   mix-blend-mode: normal !important;
 }
