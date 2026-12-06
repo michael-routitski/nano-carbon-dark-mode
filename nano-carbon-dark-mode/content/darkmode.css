@@ -123,13 +123,6 @@ html:not(.dm-disabled) * {
   color: rgba(var(--dm-text-rgb), var(--dm-text-alpha)) !important;
 }
 
-/* Make regular containers transparent */
-html:not(.dm-disabled) *:where(:not(html, body, div, .dm-startup-mask, [data-dm-surface], nav, nav *, dialog, select, option, [role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"], [aria-modal="true"], [popover], [style*="background-image"][style*="url("], [style*="background"][style*="url("], [data-src])),
-html:not(.dm-disabled) *:where(:not(html, body, div, .dm-startup-mask, [data-dm-surface], nav, nav *, dialog, select, option, [role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"], [aria-modal="true"], [popover], [style*="background-image"][style*="url("], [style*="background"][style*="url("], [data-src])):is(:hover, :focus-within) {
-  background-color: transparent !important;
-  border-color: rgba(255, 255, 255, var(--dm-border-alpha, 0.15)) !important;
-}
-
 /* Give floating overlays and nav menus a solid dark background */
 html:not(.dm-disabled) :where(:not(div)):where([data-dm-surface], nav, nav ul, dialog, select, option, [role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"], [aria-modal="true"], [popover]) {
   background: #080808 !important;
