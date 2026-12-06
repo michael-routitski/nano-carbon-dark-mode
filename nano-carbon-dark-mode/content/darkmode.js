@@ -217,6 +217,32 @@
     return !alpha || Number(alpha[1]) === (alpha[2] ? 100 : 1);
   }
 
+  const surfaceColors = new Map();
+
+  function mapSurfaceColor(color) {
+    if (surfaceColors.has(color)) return surfaceColors.get(color);
+
+    const match = /^rgba?\(\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*1(?:\.0+)?)?\s*\)$/i.exec(color);
+    let mapped = null;
+    if (match) {
+      const channels = match.slice(1, 4).map(Number);
+      if (Math.max(...channels) > 68) {
+        const brightness = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+        // Expand differences near white, where light themes often separate surfaces.
+        const tone = 16 + 30 * Math.sqrt(1 - Math.min(255, brightness) / 255);
+        const chroma = Math.max(...channels) - Math.min(...channels);
+        const tint = chroma ? Math.min(0.22, 32 / chroma) : 0;
+        const rgb = channels.map(channel =>
+          Math.round(Math.max(8, Math.min(68, tone + (channel - brightness) * tint)))
+        );
+        mapped = "rgb(" + rgb.join(", ") + ")";
+      }
+    }
+
+    if (surfaceColors.size < 512) surfaceColors.set(color, mapped);
+    return mapped;
+  }
+
   function scanSurfaces() {
     surfaceFrame = undefined;
     const root = document.documentElement;
@@ -249,6 +275,7 @@
           div.classList.contains("dm-refined-gradient")) {
         div.classList.remove("dm-refined-surface", "dm-refined-gradient");
         div.style.removeProperty("--dm-refined-image");
+        div.style.removeProperty("--dm-refined-color");
       }
     }
     const surfaces = [];
@@ -260,14 +287,17 @@
         /^(?:repeating-)?(?:linear|radial|conic)-gradient\(/i.test(layer) ? "none" : layer
       );
       const removeGradients = retained.some((layer, index) => layer !== layers[index]);
-      const darken = retained.every((layer) => layer === "none") &&
-        isOpaque(style.backgroundColor);
-      if (darken || removeGradients) {
-        surfaces.push({ div, darken, images: removeGradients ? retained.join(", ") : "" });
+      const color = retained.every((layer) => layer === "none") &&
+        isOpaque(style.backgroundColor) ? mapSurfaceColor(style.backgroundColor) : null;
+      if (color || removeGradients) {
+        surfaces.push({ div, color, images: removeGradients ? retained.join(", ") : "" });
       }
     }
-    for (const { div, darken, images } of surfaces) {
-      if (darken) div.classList.add("dm-refined-surface");
+    for (const { div, color, images } of surfaces) {
+      if (color) {
+        div.style.setProperty("--dm-refined-color", color);
+        div.classList.add("dm-refined-surface");
+      }
       if (images) {
         div.style.setProperty("--dm-refined-image", images);
         div.classList.add("dm-refined-gradient");

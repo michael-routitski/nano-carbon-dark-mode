@@ -471,7 +471,7 @@ html[data-crt-theme][data-crt-glow="true"] :is([animating-caret]) {
 
 /* Classify divs before applying any extension background to them. */
 html:not(.dm-disabled) div.dm-refined-surface {
-  background-color: #080808 !important;
+  background-color: var(--dm-refined-color) !important;
 }
 
 html:not(.dm-disabled) div.dm-refined-gradient {
