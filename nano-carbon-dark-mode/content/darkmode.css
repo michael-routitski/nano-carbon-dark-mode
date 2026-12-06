@@ -503,3 +503,15 @@ html:not(.dm-disabled) .dm-refined-surface
   :is(img[class*="_asin-image_2BYur"], [class*="_image-container_2OiZA"] img, [class*="_asin-metadata_3BlP4"]) {
   mix-blend-mode: normal !important;
 }
+
+/* Keep Scorptec category flyouts and active rows readable in dark mode. */
+html:not(.dm-disabled) .sm-category-list .sm-subcat {
+  background-color: #181818 !important;
+}
+
+html:not(.dm-disabled) .sm-category-list:is(:hover, :focus-within),
+html:not(.dm-disabled) .sm-category-list > :is(.sm-category-link, .sm-icon):is(:hover, :focus-visible),
+html:not(.dm-disabled) .sm-category-list .sm-subcat-list:is(:hover, :focus-within),
+html:not(.dm-disabled) .sm-category-list .sm-subcat-link:is(:hover, :focus-visible) {
+  background-color: #292929 !important;
+}
