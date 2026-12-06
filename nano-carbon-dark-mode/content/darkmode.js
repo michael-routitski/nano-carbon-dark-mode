@@ -164,6 +164,163 @@
     } catch (_) {}
   }
 
+
+  const surfaceRoots = new Set();
+  let surfaceWalker;
+  let surfaceFrame;
+  let trackingSurfaces = false;
+  let startupMask;
+  let maskTimeout;
+
+  function revealPage(immediately = false) {
+    clearTimeout(maskTimeout);
+    const mask = startupMask;
+    startupMask = null;
+    if (!mask) return;
+    if (immediately) {
+      mask.remove();
+      return;
+    }
+    mask.classList.add("dm-reveal");
+    setTimeout(() => mask.remove(), 300);
+  }
+
+  function splitImageLayers(value) {
+    const layers = [];
+    let depth = 0;
+    let quote = "";
+    let start = 0;
+    for (let index = 0; index < value.length; index++) {
+      const char = value[index];
+      if (char === "\\") {
+        index++;
+      } else if (quote) {
+        if (char === quote) quote = "";
+      } else if (char === '"' || char === "'") {
+        quote = char;
+      } else if (char === "(") {
+        depth++;
+      } else if (char === ")") {
+        depth--;
+      } else if (char === "," && depth === 0) {
+        layers.push(value.slice(start, index).trim());
+        start = index + 1;
+      }
+    }
+    layers.push(value.slice(start).trim());
+    return layers;
+  }
+
+  function isOpaque(color) {
+    if (color === "transparent") return false;
+    const alpha = color.match(/(?:\/|^rgba\([^,]*,[^,]*,[^,]*,)\s*([\d.]+)(%?)\s*\)$/i);
+    return !alpha || Number(alpha[1]) === (alpha[2] ? 100 : 1);
+  }
+
+  function scanSurfaces() {
+    surfaceFrame = undefined;
+    const root = document.documentElement;
+    if (root.classList.contains("dm-disabled")) return;
+
+    const candidates = new Set();
+    const deadline = performance.now() + 3;
+    let visited = 0;
+    while (visited < 64 && performance.now() < deadline) {
+      if (!surfaceWalker) {
+        const next = surfaceRoots.values().next().value;
+        if (!next) break;
+        surfaceRoots.delete(next);
+        if (!next.isConnected) continue;
+        surfaceWalker = document.createTreeWalker(next, NodeFilter.SHOW_ELEMENT);
+        if (next.localName === "div") candidates.add(next);
+      }
+      const node = surfaceWalker.nextNode();
+      if (!node) {
+        surfaceWalker = undefined;
+        continue;
+      }
+      if (node.localName === "div") candidates.add(node);
+      visited++;
+    }
+
+    // Expose the original background for this batch, including previously themed nodes.
+    for (const div of candidates) {
+      if (div.classList.contains("dm-refined-surface") ||
+          div.classList.contains("dm-refined-gradient")) {
+        div.classList.remove("dm-refined-surface", "dm-refined-gradient");
+        div.style.removeProperty("--dm-refined-image");
+      }
+    }
+    const surfaces = [];
+    for (const div of candidates) {
+      if (!div.isConnected || div.getBoundingClientRect().height <= 64) continue;
+      const style = getComputedStyle(div);
+      const layers = splitImageLayers(style.backgroundImage);
+      const retained = layers.map((layer) =>
+        /^(?:repeating-)?(?:linear|radial|conic)-gradient\(/i.test(layer) ? "none" : layer
+      );
+      const removeGradients = retained.some((layer, index) => layer !== layers[index]);
+      const darken = retained.every((layer) => layer === "none") &&
+        isOpaque(style.backgroundColor);
+      if (darken || removeGradients) {
+        surfaces.push({ div, darken, images: removeGradients ? retained.join(", ") : "" });
+      }
+    }
+    for (const { div, darken, images } of surfaces) {
+      if (darken) div.classList.add("dm-refined-surface");
+      if (images) {
+        div.style.setProperty("--dm-refined-image", images);
+        div.classList.add("dm-refined-gradient");
+      }
+    }
+
+    // Attribute records generated synchronously by our own class and style writes.
+    surfaceObserver.takeRecords();
+    if (surfaceWalker || surfaceRoots.size) scheduleSurfaceScan();
+    else revealPage();
+  }
+
+  function scheduleSurfaceScan() {
+    if (surfaceFrame === undefined) surfaceFrame = requestAnimationFrame(scanSurfaces);
+  }
+
+  const surfaceObserver = new MutationObserver((records) => {
+    for (const record of records) {
+      if (record.type === "attributes" && record.target !== document.documentElement) {
+        surfaceRoots.add(record.target);
+      }
+      for (const node of record.addedNodes) {
+        if (node.nodeType === Node.ELEMENT_NODE && node !== startupMask) surfaceRoots.add(node);
+      }
+    }
+    if (surfaceRoots.size) scheduleSurfaceScan();
+  });
+
+  function updateSurfaceTracking(disabled) {
+    if (trackingSurfaces === !disabled) {
+      if (disabled) revealPage(true);
+      return;
+    }
+    trackingSurfaces = !disabled;
+    if (disabled) {
+      surfaceObserver.disconnect();
+      if (surfaceFrame !== undefined) cancelAnimationFrame(surfaceFrame);
+      surfaceFrame = undefined;
+      surfaceWalker = undefined;
+      surfaceRoots.clear();
+      revealPage(true);
+      return;
+    }
+    surfaceObserver.observe(document.documentElement, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["class", "style", "hidden", "open", "aria-expanded"]
+    });
+    surfaceRoots.add(document.documentElement);
+    scheduleSurfaceScan();
+  }
+
   function applySettings(raw) {
     const cfg = Object.assign({}, DEFAULTS, raw || {});
     const host = window.location.hostname || "";
@@ -172,6 +329,8 @@
 
     const root = document.documentElement;
     if (!root) return;
+
+    updateSurfaceTracking(isWhitelisted);
 
     if (isWhitelisted) {
       root.classList.add("dm-disabled");
@@ -239,6 +398,12 @@
     }
     persistCrtCache(cfg);
   }
+
+  startupMask = document.createElement("span");
+  startupMask.className = "dm-startup-mask";
+  startupMask.setAttribute("aria-hidden", "true");
+  document.documentElement.appendChild(startupMask);
+  maskTimeout = setTimeout(revealPage, 600);
 
   const hadCrtCache = readCrtCache();
   if (!hadCrtCache) {

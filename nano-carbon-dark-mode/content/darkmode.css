@@ -124,14 +124,14 @@ html:not(.dm-disabled) * {
 }
 
 /* Make regular containers transparent */
-html:not(.dm-disabled) *:where(:not(html, body, [data-dm-surface], nav, nav *, dialog, select, option, [role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"], [aria-modal="true"], [popover], [style*="background-image"][style*="url("], [style*="background"][style*="url("], [data-src])) {
+html:not(.dm-disabled) *:where(:not(html, body, div, .dm-startup-mask, [data-dm-surface], nav, nav *, dialog, select, option, [role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"], [aria-modal="true"], [popover], [style*="background-image"][style*="url("], [style*="background"][style*="url("], [data-src])) {
   background: transparent !important;
   background-color: transparent !important;
   border-color: rgba(255, 255, 255, var(--dm-border-alpha, 0.15)) !important;
 }
 
 /* Give floating overlays and nav menus a solid dark background */
-html:not(.dm-disabled) :where([data-dm-surface], nav, nav div, nav ul, dialog, select, option, [role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"], [aria-modal="true"], [popover]) {
+html:not(.dm-disabled) :where(:not(div)):where([data-dm-surface], nav, nav ul, dialog, select, option, [role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"], [aria-modal="true"], [popover]) {
   background: #080808 !important;
   background-color: #080808 !important;
   border-color: rgba(255, 255, 255, var(--dm-border-alpha, 0.15)) !important;
@@ -145,7 +145,7 @@ html:not(.dm-disabled) :where([data-dm-surface], nav, nav div, nav ul, dialog, s
 
 
 /* Neutralize hover backgrounds on links and buttons without affecting media surfaces. */
-html:not(.dm-disabled) :where(a, button, [role="button"]):where(:not(img, picture, video, [style*="background-image"][style*="url("], [style*="background"][style*="url("], [data-src])):hover {
+html:not(.dm-disabled) :where(a, button, [role="button"]):where(:not(div, img, picture, video, [style*="background-image"][style*="url("], [style*="background"][style*="url("], [data-src])):hover {
   background: inherit !important;
   background-color: inherit !important;
 }
@@ -164,10 +164,9 @@ html:not(.dm-disabled) :where(a, button, [role="button"]):is(:hover, :focus) * {
 
 
 
-html:not(.dm-disabled) :where(
+html:not(.dm-disabled) :where(:not(div)):where(
   [data-dm-surface],
-  div[class*="sticky" i],
-  nav, nav div, nav ul, dialog, select, option,
+  nav, nav ul, dialog, select, option,
   [role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"], [aria-modal="true"], [popover],
   input[type="text"], textarea, [contenteditable="true"], [role="textbox"],
   :has(> :is(input[type="text"], textarea, [contenteditable="true"], [role="textbox"])),
@@ -225,20 +224,20 @@ html[data-crt-theme] :where(
 
 
 
-html:not(.dm-disabled) [style*="linear-gradient"],
-html:not(.dm-disabled) [style*="radial-gradient"],
-html:not(.dm-disabled) [style*="conic-gradient"] {
+html:not(.dm-disabled) :where(:not(div))[style*="linear-gradient"],
+html:not(.dm-disabled) :where(:not(div))[style*="radial-gradient"],
+html:not(.dm-disabled) :where(:not(div))[style*="conic-gradient"] {
   background-image: none !important;
 }
 
 /* Plain buttons use a fixed 25% background/border treatment instead of image opacity */
 html:not(.dm-disabled) button[style*="background-color"]:not([style*="url("]),
-html:not(.dm-disabled) [role="button"][style*="background-color"]:not([style*="url("]),
+html:not(.dm-disabled) :where(:not(div))[role="button"][style*="background-color"]:not([style*="url("]),
 html:not(.dm-disabled) input[type="button"][style*="background-color"]:not([style*="url("]),
 html:not(.dm-disabled) input[type="submit"][style*="background-color"]:not([style*="url("]),
 html:not(.dm-disabled) input[type="reset"][style*="background-color"]:not([style*="url("]),
 html:not(.dm-disabled) button[style*="background:"]:not([style*="url("]):not([style*="-gradient("]),
-html:not(.dm-disabled) [role="button"][style*="background:"]:not([style*="url("]):not([style*="-gradient("]),
+html:not(.dm-disabled) :where(:not(div))[role="button"][style*="background:"]:not([style*="url("]):not([style*="-gradient("]),
 html:not(.dm-disabled) input[type="button"][style*="background:"]:not([style*="url("]):not([style*="-gradient("]),
 html:not(.dm-disabled) input[type="submit"][style*="background:"]:not([style*="url("]):not([style*="-gradient("]),
 html:not(.dm-disabled) input[type="reset"][style*="background:"]:not([style*="url("]):not([style*="-gradient("]) {
@@ -468,4 +467,33 @@ html[data-crt-theme][data-crt-glow="true"] :is([animating-caret]) {
     0 0 calc(28px * var(--crt-glow-strength)) rgba(var(--crt-text-rgb), calc(0.4 * var(--crt-glow-strength))),
     inset 0 0 calc(4px * var(--crt-glow-strength)) rgba(var(--crt-text-rgb), calc(0.75 * var(--crt-glow-strength))),
     inset 0 0 calc(16px * var(--crt-glow-strength)) rgba(var(--crt-text-rgb), calc(0.35 * var(--crt-glow-strength))) !important;
+}
+
+/* Classify divs before applying any extension background to them. */
+html:not(.dm-disabled) div.dm-refined-surface {
+  background-color: #080808 !important;
+}
+
+html:not(.dm-disabled) div.dm-refined-gradient {
+  background-image: var(--dm-refined-image, none) !important;
+}
+
+html > .dm-startup-mask {
+  position: fixed !important;
+  inset: 0 !important;
+  display: block !important;
+  z-index: 2147483647 !important;
+  pointer-events: none !important;
+  background: black !important;
+  transition: opacity 250ms ease-out !important;
+}
+
+html > .dm-startup-mask.dm-reveal {
+  opacity: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html > .dm-startup-mask {
+    transition: none !important;
+  }
 }
