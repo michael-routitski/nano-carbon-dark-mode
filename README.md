@@ -1,6 +1,13 @@
 # nano-carbon-dark-mode
 
-Lightweight, fast and simple Dark Mode extension for Firefox.
+Lightweight dark mode extension for Firefox 140+ and Chrome 120+.
+
+## Load from source
+
+- **Firefox**. Open `about:debugging#/runtime/this-firefox`, select **Load Temporary Add-on**, and choose `nano-carbon-dark-mode/manifest.json`.
+- **Chrome**. Open `chrome://extensions`, turn on **Developer mode**, select **Load unpacked**, and choose the `nano-carbon-dark-mode/` folder.
+
+The extension applies dark mode automatically where site access is granted. Reload pages that were already open when you loaded or updated the extension.
 
 ## Mostly CSS-driven
 

@@ -1,6 +1,8 @@
 (function () {
   "use strict";
 
+  const extensionApi = globalThis.browser ?? globalThis.chrome;
+
   const DEFAULTS = {
     bgTransparency: 0.08,
     imageTransparency: 0.75,
@@ -461,7 +463,7 @@
     document.documentElement.style.backgroundColor = "#020202";
   }
 
-  browser.storage.local.get(DEFAULTS).then((settings) => {
+  extensionApi.storage.local.get(DEFAULTS).then((settings) => {
     document.documentElement.style.backgroundColor = "";
     applySettings(settings);
   }).catch(() => {
@@ -469,9 +471,9 @@
     applySettings(DEFAULTS);
   });
 
-  browser.storage.onChanged.addListener((_changes, area) => {
+  extensionApi.storage.onChanged.addListener((_changes, area) => {
     if (area !== "local") return;
-    browser.storage.local.get(DEFAULTS).then((settings) => {
+    extensionApi.storage.local.get(DEFAULTS).then((settings) => {
       const root = document.documentElement;
       const wasOff = !root.hasAttribute("data-crt-theme");
       applySettings(settings);

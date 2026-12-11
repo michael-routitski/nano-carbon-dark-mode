@@ -1,6 +1,8 @@
 (function () {
   "use strict";
 
+  const extensionApi = globalThis.browser ?? globalThis.chrome;
+
   const DEFAULTS = {
     bgTransparency: 0.08,
     imageTransparency: 0.75,
@@ -183,7 +185,7 @@
         : 0,
       persistence: state.colorMode === "vintage" && Boolean(state.phosphorPersistence)
     };
-    browser.storage.local.set(Object.assign({}, state, { crtSettings })).catch(() => {});
+    extensionApi.storage.local.set(Object.assign({}, state, { crtSettings })).catch(() => {});
   }
 
   function bindEvents() {
@@ -255,7 +257,7 @@
   async function init() {
     bindEvents();
 
-    const stored = await browser.storage.local.get(DEFAULTS).catch(() => DEFAULTS);
+    const stored = await extensionApi.storage.local.get(DEFAULTS).catch(() => DEFAULTS);
     state = Object.assign({}, DEFAULTS, stored);
     if (!["r", "g", "b", "c", "m", "y"].includes(state.selectedColor)) {
       state.selectedColor = "r";
@@ -284,10 +286,10 @@
       phosphorGlow: state.colorMode === "vintage" ? state.phosphorGlow : 0,
       persistence: state.colorMode === "vintage" && Boolean(state.phosphorPersistence)
     };
-    browser.storage.local.set(Object.assign({}, state, { crtSettings })).catch(() => {});
+    extensionApi.storage.local.set(Object.assign({}, state, { crtSettings })).catch(() => {});
 
     try {
-      const tabs = await browser.tabs.query({ active: true, currentWindow: true });
+      const tabs = await extensionApi.tabs.query({ active: true, currentWindow: true });
       const tab = tabs && tabs[0];
       if (tab && tab.url) {
         const parsed = new URL(tab.url);
