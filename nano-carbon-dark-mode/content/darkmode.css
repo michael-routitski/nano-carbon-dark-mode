@@ -451,26 +451,6 @@ html:not(.dm-disabled) div.dm-refined-gradient {
   background-image: var(--dm-refined-image, none) !important;
 }
 
-html > .dm-startup-mask {
-  position: fixed !important;
-  inset: 0 !important;
-  display: block !important;
-  z-index: 2147483647 !important;
-  pointer-events: none !important;
-  background: black !important;
-  transition: opacity 250ms ease-out !important;
-}
-
-html > .dm-startup-mask.dm-reveal {
-  opacity: 0 !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html > .dm-startup-mask {
-    transition: none !important;
-  }
-}
-
 html:not(.dm-disabled) .dm-refined-surface [data-dm-normal-blend],
 html:not(.dm-disabled) .dm-refined-surface[data-dm-normal-blend] {
   mix-blend-mode: normal !important;

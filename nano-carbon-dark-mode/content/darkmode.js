@@ -165,29 +165,11 @@
   }
 
 
-  const surfaceRoots = new Set();
-  let surfaceWalker;
+  const initialScan = { roots: new Set(), walker: null };
+  const mutationScan = { roots: new Set(), walker: null };
   let surfaceFrame;
+  let scannedBeforePaint = false;
   let trackingSurfaces = false;
-  let startupMask;
-  let maskTimeout;
-
-  function revealPage(immediately = false) {
-    clearTimeout(maskTimeout);
-    const mask = startupMask;
-    if (!mask) return;
-    if (immediately) {
-      startupMask = null;
-      mask.remove();
-      return;
-    }
-    if (mask.classList.contains("dm-reveal")) return;
-    mask.classList.add("dm-reveal");
-    setTimeout(() => {
-      startupMask = null;
-      mask.remove();
-    }, 300);
-  }
 
   function splitImageLayers(value) {
     const layers = [];
@@ -247,28 +229,29 @@
     return mapped;
   }
 
-  function scanSurfaces() {
-    surfaceFrame = undefined;
+  function scanSurfaces(scan, limit, budget) {
     const root = document.documentElement;
     if (root.classList.contains("dm-disabled")) return;
 
     const candidates = new Set();
     const visitedElements = new Set();
-    const deadline = performance.now() + 3;
+    const deadline = performance.now() + budget;
     let visited = 0;
-    while (visited < 64 && performance.now() < deadline) {
-      if (!surfaceWalker) {
-        const next = surfaceRoots.values().next().value;
+    while (visited < limit && performance.now() < deadline) {
+      if (!scan.walker) {
+        const next = scan.roots.values().next().value;
         if (!next) break;
-        surfaceRoots.delete(next);
+        scan.roots.delete(next);
+        visited++;
         if (!next.isConnected) continue;
-        surfaceWalker = document.createTreeWalker(next, NodeFilter.SHOW_ELEMENT);
+        scan.walker = document.createTreeWalker(next, NodeFilter.SHOW_ELEMENT);
         visitedElements.add(next);
         if (next.matches("div, input, button, select, textarea")) candidates.add(next);
+        continue;
       }
-      const node = surfaceWalker.nextNode();
+      const node = scan.walker.nextNode();
       if (!node) {
-        surfaceWalker = undefined;
+        scan.walker = undefined;
         continue;
       }
       visitedElements.add(node);
@@ -338,39 +321,51 @@
 
     // Attribute records generated synchronously by our own class and style writes.
     surfaceObserver.takeRecords();
-    if (surfaceWalker || surfaceRoots.size) scheduleSurfaceScan();
-    else revealPage();
+
   }
 
   function scheduleSurfaceScan() {
-    if (surfaceFrame === undefined) surfaceFrame = requestAnimationFrame(scanSurfaces);
+    if (surfaceFrame !== undefined) return;
+    surfaceFrame = requestAnimationFrame(() => {
+      surfaceFrame = undefined;
+      scannedBeforePaint = false;
+      scanSurfaces(mutationScan, 64, 3);
+      scanSurfaces(initialScan, 64, 3);
+      if (mutationScan.walker || mutationScan.roots.size ||
+          initialScan.walker || initialScan.roots.size) scheduleSurfaceScan();
+    });
   }
 
   const surfaceObserver = new MutationObserver((records) => {
     for (const record of records) {
       if (record.type === "attributes" && record.target !== document.documentElement) {
-        surfaceRoots.add(record.target);
+        mutationScan.roots.add(record.target);
       }
       for (const node of record.addedNodes) {
-        if (node.nodeType === Node.ELEMENT_NODE && node !== startupMask) surfaceRoots.add(node);
+        if (node.nodeType === Node.ELEMENT_NODE) mutationScan.roots.add(node);
       }
     }
-    if (surfaceRoots.size) scheduleSurfaceScan();
+    if (!mutationScan.roots.size) return;
+    // Mutation observers run before rendering. Limit synchronous work to one small batch per frame.
+    if (!document.hidden && !scannedBeforePaint) {
+      scannedBeforePaint = true;
+      scanSurfaces(mutationScan, 24, 2);
+    }
+    scheduleSurfaceScan();
   });
 
   function updateSurfaceTracking(disabled) {
-    if (trackingSurfaces === !disabled) {
-      if (disabled) revealPage(true);
-      return;
-    }
+    if (trackingSurfaces === !disabled) return;
     trackingSurfaces = !disabled;
     if (disabled) {
       surfaceObserver.disconnect();
       if (surfaceFrame !== undefined) cancelAnimationFrame(surfaceFrame);
       surfaceFrame = undefined;
-      surfaceWalker = undefined;
-      surfaceRoots.clear();
-      revealPage(true);
+      scannedBeforePaint = false;
+      for (const scan of [initialScan, mutationScan]) {
+        scan.walker = null;
+        scan.roots.clear();
+      }
       return;
     }
     surfaceObserver.observe(document.documentElement, {
@@ -379,7 +374,7 @@
       attributes: true,
       attributeFilter: ["class", "style", "hidden", "open", "aria-expanded"]
     });
-    surfaceRoots.add(document.documentElement);
+    initialScan.roots.add(document.documentElement);
     scheduleSurfaceScan();
   }
 
@@ -459,16 +454,6 @@
       removeCrtScanbar(root);
     }
     persistCrtCache(cfg);
-  }
-
-  if (!document.hidden) {
-    startupMask = document.createElement("span");
-    startupMask.className = "dm-startup-mask";
-    startupMask.setAttribute("aria-hidden", "true");
-    document.documentElement.appendChild(startupMask);
-    maskTimeout = setTimeout(revealPage, 600);
-    // Background tabs can throttle both animation frames and cleanup timers.
-    document.addEventListener("visibilitychange", () => revealPage(true), { once: true });
   }
 
   const hadCrtCache = readCrtCache();
